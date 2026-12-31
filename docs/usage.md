@@ -22,10 +22,11 @@ Terminal 1 起動 → Unity 再生 → 接続確認後に Terminal 2 を起動:
 
 別の task を試す場合は `bringup.launch.yaml task_id:=2` のように渡す。
 
-この launch は上流の `docker/launch/bringup.launch.yaml` を include し、zx200_ros2 (de7ab607 以降) が前提とする次の 2 点を足す:
+この launch は上流の `docker/launch/bringup.launch.yaml` を include し、次の 3 点を足す。上の 2 つは zx200_ros2 (de7ab607 以降) が前提とする:
 
 - `zx200_unity` の `pubFrontJointState.py` で、Unity の `/zx200/joint_states` を `/zx200/front_joint_states` に中継する (`vehicle.launch.py` が MoveIt・ros2_control の購読先を `front_joint_states` に remap しているため)
 - `use_sim_time:=true` (関節状態に Unity の時刻が付くため)。制御器の時刻は Unity の `/clock` で進むので、PC が重く Unity のフレームレートが落ちると動きがカクつくことがある
+- MoveIt (OMPL) が経路の途中を検査する刻み `ompl.manipulator.longest_valid_segment_fraction` を 0.0005 にする (既定の 0.005 は粗く、荷台のあおりなどの薄い障害物を飛び越えた経路を作って、計画の後の検査で不合格になることがあるため)
 
 詳細手順（Unity 設定、RViz の初期姿勢回避、緑ボタン押下）は上流 README を参照: <https://github.com/irvs/ros2_tms_for_construction/tree/main/docker>
 
